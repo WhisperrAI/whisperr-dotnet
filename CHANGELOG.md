@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 - 2026-10-23
+## 1.3.0 - 2026-10-23
 
 - New `WhisperrClient.Catalog` for catalog push (whisperr-go catalog v2):
   `UpsertAsync`, `DeleteAsync` (by ids with one `deletedAt`, or by
