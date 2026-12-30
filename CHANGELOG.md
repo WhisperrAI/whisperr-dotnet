@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 - 2026-12-30
+
+- SMS consent is now explicit. The `Phone` shortcut, `WhisperrChannel.Sms(...)`
+  and an SMS channel with no `OptedIn` value no longer send `opted_in: true`.
+  They send no `opted_in` key. A new number stays pending. A known number keeps
+  its stored consent.
+- If the user agreed to SMS, set `OptedIn = true` on the SMS channel in
+  `Channels`. Explicit `true` and `false` values are sent as before.
+- Email and push defaults do not change.
+
 ## 1.1.0 - 2026-10-12
 
 - Every event now carries `context.sdk_name` (`whisperr-dotnet`) and

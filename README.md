@@ -41,6 +41,25 @@ The user id is always explicit. Pass the same `external_user_id` that your app
 uses everywhere else, and backend events land on the same Whisperr timeline as
 frontend events.
 
+### SMS consent
+
+The `Phone` shortcut sends no consent. A new number stays pending, and a known
+number keeps its stored consent. If the user agreed to SMS, or opted out, set
+`OptedIn` on the channel:
+
+```csharp
+whisperr.Identify("user_8842", new IdentifyOptions
+{
+    Channels = new[]
+    {
+        new WhisperrChannel(WhisperrChannelType.Sms, "+15551234567", optedIn: true)
+    }
+});
+```
+
+When `Channels` is set, the SDK ignores the `Email`, `Phone` and `PushToken`
+shortcuts. Put all the user's channels in the list.
+
 ## ASP.NET Core
 
 Install the companion package for dependency-injection wiring:
@@ -138,7 +157,7 @@ Every event carries these keys in `context`:
 | Key | Value |
 |---|---|
 | `sdk_name` | `whisperr-dotnet` |
-| `sdk_version` | The SDK package version, for example `1.1.0` |
+| `sdk_version` | The SDK package version, for example `1.2.0` |
 | `app_version` | The `AppVersion` option. Not set: no key. |
 
 A key that you pass in the `context` argument of `Track` wins over the SDK

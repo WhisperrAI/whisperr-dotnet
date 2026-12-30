@@ -158,7 +158,7 @@ internal sealed class WhisperrTransport : IDisposable
                 {
                     Channel = channel.Type.ToWireValue(),
                     Address = channel.Address,
-                    OptedIn = channel.OptedIn ?? true,
+                    OptedIn = channel.Type == WhisperrChannelType.Sms ? channel.OptedIn : channel.OptedIn ?? true,
                     Verified = channel.Verified
                 }).ToList()
                 : null
@@ -228,7 +228,7 @@ internal sealed class WhisperrTransport : IDisposable
         public string Address { get; set; } = string.Empty;
 
         [JsonPropertyName("opted_in")]
-        public bool OptedIn { get; set; }
+        public bool? OptedIn { get; set; }
 
         [JsonPropertyName("verified")]
         public bool? Verified { get; set; }
