@@ -34,7 +34,9 @@ public sealed class WhisperrChannel
     public string Address { get; set; } = string.Empty;
 
     /// <summary>
-    /// Whether the user opted in to this channel. Defaults to true when omitted.
+    /// Whether the user opted in to this channel. When null, email and push are
+    /// sent as opted in. SMS is sent without a consent value: a new number stays
+    /// pending and a known number keeps its stored consent.
     /// </summary>
     public bool? OptedIn { get; set; }
 
@@ -52,11 +54,12 @@ public sealed class WhisperrChannel
     }
 
     /// <summary>
-    /// Creates an opted-in SMS channel.
+    /// Creates an SMS channel without a consent value. Set <see cref="OptedIn"/> to
+    /// send the user's consent.
     /// </summary>
     public static WhisperrChannel Sms(string phoneNumber, bool? verified = null)
     {
-        return new WhisperrChannel(WhisperrChannelType.Sms, phoneNumber, optedIn: true, verified: verified);
+        return new WhisperrChannel(WhisperrChannelType.Sms, phoneNumber, verified: verified);
     }
 
     /// <summary>

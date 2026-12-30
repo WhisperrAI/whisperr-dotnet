@@ -18,7 +18,8 @@ public sealed class IdentifyOptions
     public string? Email { get; set; }
 
     /// <summary>
-    /// Convenience shortcut that expands to an opted-in SMS channel.
+    /// Convenience shortcut that expands to an SMS channel without a consent value.
+    /// Use <see cref="Channels"/> to send the user's consent.
     /// </summary>
     public string? Phone { get; set; }
 

@@ -58,6 +58,40 @@ public sealed class WhisperrClientTests
         Assert.Equal("sms", channels[1].GetProperty("channel").GetString());
         Assert.Equal("push", channels[2].GetProperty("channel").GetString());
         Assert.True(channels[0].GetProperty("opted_in").GetBoolean());
+        Assert.False(channels[1].TryGetProperty("opted_in", out _));
+        Assert.True(channels[2].GetProperty("opted_in").GetBoolean());
+    }
+
+    [Theory]
+    [InlineData(WhisperrChannelType.Sms, null, null)]
+    [InlineData(WhisperrChannelType.Sms, true, true)]
+    [InlineData(WhisperrChannelType.Sms, false, false)]
+    [InlineData(WhisperrChannelType.Email, null, true)]
+    [InlineData(WhisperrChannelType.Email, false, false)]
+    [InlineData(WhisperrChannelType.Push, null, true)]
+    [InlineData(WhisperrChannelType.Push, false, false)]
+    public async Task ExplicitChannelSerializesConsent(WhisperrChannelType type, bool? optedIn, bool? expected)
+    {
+        var handler = new TestHttpMessageHandler();
+        using var http = new HttpClient(handler);
+        using var client = new WhisperrClient(new WhisperrOptions
+        {
+            ApiKey = "wrk_test",
+            FlushInterval = TimeSpan.Zero,
+            HttpClient = http
+        });
+
+        client.Identify("user_1", new IdentifyOptions
+        {
+            Channels = new[] { new WhisperrChannel(type, "address", optedIn) }
+        });
+
+        await client.FlushAsync();
+
+        using var json = JsonDocument.Parse(Assert.Single(handler.Requests).Body);
+        var channel = json.RootElement.GetProperty("channels")[0];
+        bool? actual = channel.TryGetProperty("opted_in", out var value) ? value.GetBoolean() : null;
+        Assert.Equal(expected, actual);
     }
 
     [Fact]
@@ -94,6 +128,7 @@ public sealed class WhisperrClientTests
         var channels = json.RootElement.GetProperty("channels");
         Assert.Equal(1, channels.GetArrayLength());
         Assert.Equal("sms", channels[0].GetProperty("channel").GetString());
+        Assert.False(channels[0].TryGetProperty("opted_in", out _));
         Assert.Contains(errors, error => error.Code == "dropped");
     }
 
